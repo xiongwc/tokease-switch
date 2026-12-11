@@ -15,6 +15,11 @@ on:
         description: Successful CI workflow run for this release
         required: true
         type: number
+      verify_only:
+        description: Verify packages and signatures without publishing
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   actions: read
@@ -32,6 +37,7 @@ jobs:
       TAG: ${{ inputs.tag }}
       SOURCE_RUN_ID: ${{ inputs.source_run_id }}
       VALIDATION_RUN_ID: ${{ inputs.validation_run_id }}
+      VERIFY_ONLY: ${{ inputs.verify_only }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -58,7 +64,7 @@ jobs:
           const recovered = build.path === '.github/workflows/recover-macos-release.yml';
           if (build.conclusion !== 'success' || (!recovered && (build.path !== '.github/workflows/release.yml' || build.head_sha !== process.env.RELEASE_SHA))) throw new Error('Source build must be successful and match the release tag');
           appendFileSync(process.env.GITHUB_OUTPUT, `recovered=${recovered}\n`);
-          if (validation.conclusion !== 'success' || validation.path !== '.github/workflows/ci.yml' || validation.head_branch !== 'main') throw new Error('CI validation must have passed on main');
+          if (validation.path !== '.github/workflows/ci.yml' || validation.head_branch !== 'main' || (process.env.VERIFY_ONLY !== 'true' && validation.conclusion !== 'success')) throw new Error('CI validation must have passed on main before publishing');
           JS
           validation_sha=$(jq -r .head_sha "$RUNNER_TEMP/validation-run.json")
           gh api "repos/$GITHUB_REPOSITORY/compare/$RELEASE_SHA...$validation_sha" > "$RUNNER_TEMP/validation-diff.json"
@@ -113,6 +119,7 @@ jobs:
         run: python3 scripts/validate-release-packages.py release-assets "$TAG"
 
       - name: Publish complete stable release
+        if: inputs.verify_only != true
         shell: bash
         run: |
           set -euo pipefail
