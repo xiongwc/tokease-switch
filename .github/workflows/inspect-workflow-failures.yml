@@ -21,6 +21,11 @@ jobs:
         run: |
           node --input-type=module - <<'JS'
           import { execFileSync } from 'node:child_process';
+          process.on('uncaughtException', error => {
+            const message = error.message.slice(-10000).replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A');
+            console.log(`::error title=Diagnostic download failed::${message}`);
+            process.exitCode = 1;
+          });
           const repo = process.env.GITHUB_REPOSITORY;
           const run = process.env.SOURCE_RUN_ID;
           if (!/^\d+$/.test(run)) throw new Error('Invalid workflow run id');
