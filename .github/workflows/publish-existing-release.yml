@@ -1,0 +1,97 @@
+name: Publish verified tokease-switch artifacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (vX.Y.Z)
+        required: true
+        type: string
+      source_run_id:
+        description: Successful Release workflow run containing signed artifacts
+        required: true
+        type: number
+      validation_run_id:
+        description: Successful CI workflow run for this release
+        required: true
+        type: number
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: publish-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+      VALIDATION_RUN_ID: ${{ inputs.validation_run_id }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+
+      - name: Validate source build and CI
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]
+          [[ "$VALIDATION_RUN_ID" =~ ^[0-9]+$ ]]
+          git fetch --depth 1 origin "refs/tags/$TAG:refs/tags/$TAG"
+          export RELEASE_SHA=$(git rev-parse "$TAG^{commit}")
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" > "$RUNNER_TEMP/source-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$VALIDATION_RUN_ID" > "$RUNNER_TEMP/validation-run.json"
+          node --input-type=module - <<'JS'
+          import { readFileSync } from 'node:fs';
+          const read = name => JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/${name}.json`, 'utf8'));
+          const build = read('source-run');
+          const validation = read('validation-run');
+          if (build.conclusion !== 'success' || build.path !== '.github/workflows/release.yml' || build.head_sha !== process.env.RELEASE_SHA) throw new Error('Source build must be successful and match the release tag');
+          if (validation.conclusion !== 'success' || validation.path !== '.github/workflows/ci.yml' || validation.head_branch !== 'main') throw new Error('CI validation must have passed on main');
+          JS
+          validation_sha=$(jq -r .head_sha "$RUNNER_TEMP/validation-run.json")
+          gh api "repos/$GITHUB_REPOSITORY/compare/$RELEASE_SHA...$validation_sha" > "$RUNNER_TEMP/validation-diff.json"
+          node --input-type=module - <<'JS'
+          import { readFileSync } from 'node:fs';
+          const diff = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/validation-diff.json`, 'utf8'));
+          const allowed = /^(docs\/|tests\/|\.github\/|scripts\/|src-tauri\/(\.config\/|tests\/)|README)/;
+          if (!['ahead', 'identical'].includes(diff.status) || diff.files.some(file => !allowed.test(file.filename))) throw new Error('CI must validate the same application source as the release build');
+          JS
+          git show "$TAG:src-tauri/tauri.conf.json" > "$RUNNER_TEMP/release-config.json"
+          test -f "docs/release-notes/$TAG-tokease.md"
+
+      - name: Download signed release artifacts
+        uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run_id }}
+          pattern: release-assets-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Verify signatures and generate updater manifest
+        run: node scripts/prepare-release-assets.mjs release-assets "$TAG" "$RUNNER_TEMP/release-config.json"
+
+      - name: Verify packaged application identities
+        run: python3 scripts/validate-release-packages.py release-assets "$TAG"
+
+      - name: Publish complete stable release
+        shell: bash
+        run: |
+          set -euo pipefail
+          draft=$(gh release view "$TAG" --json isDraft --jq .isDraft)
+          if [ "$draft" != "true" ]; then
+            echo '::error::Only an existing draft release can be published by this recovery workflow.'
+            exit 1
+          fi
+          gh release upload "$TAG" release-assets/* --clobber
+          gh release edit "$TAG" --draft=false --prerelease=false --latest \
+            --title "tokease-switch $TAG" --notes-file "docs/release-notes/$TAG-tokease.md"
