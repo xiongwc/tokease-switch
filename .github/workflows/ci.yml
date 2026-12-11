@@ -513,6 +513,22 @@ jobs:
           CARGO_INCREMENTAL: 1
         run: cargo nextest run --manifest-path src-tauri/Cargo.toml --profile ci --test '*'
 
+      - name: Report backend test failures
+        if: failure()
+        shell: python
+        run: |
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          # Make failures visible through check annotations as well as job logs.
+          # Reports contain test fixtures, never release signing credentials.
+          for report in Path("src-tauri/target/nextest").glob("*/junit.xml"):
+              for case in ET.parse(report).iter("testcase"):
+                  for failure in case.findall("failure") + case.findall("error"):
+                      message = case.get("name", "unknown test") + "\n" + (failure.text or "")[:3000]
+                      message = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                      print(f"::error title=Backend test failed::{message}")
+
       # WSL2 契约测试并入 Windows backend，直接复用 nextest 刚编好的 cc_switch_lib 测试二进制，
       # PR 命中 wsl 路径或 full-ci/test:windows 标签时触发，push/定时/手动必跑。
       - name: Setup WSL2

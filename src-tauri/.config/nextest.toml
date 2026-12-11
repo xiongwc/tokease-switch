@@ -9,6 +9,9 @@ slow-timeout = { period = "60s", terminate-after = 3 }
 # 跑完全部测试再汇总失败
 fail-fast = false
 
+[profile.ci.junit]
+path = "junit.xml"
+
 # 此测试会启动隔离进程，再通过 where.exe 查找 npm。Windows runner 并发跑全量
 # 用例时，进程启动和 PATH 探测曾超过 30 秒；独占测试槽位，避免资源争用。
 [[profile.ci.overrides]]
