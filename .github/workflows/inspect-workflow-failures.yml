@@ -29,10 +29,10 @@ jobs:
           const repo = process.env.GITHUB_REPOSITORY;
           const run = process.env.SOURCE_RUN_ID;
           if (!/^\d+$/.test(run)) throw new Error('Invalid workflow run id');
-          const api = path => execFileSync('gh', ['api', `repos/${repo}/${path}`], {encoding: 'utf8', maxBuffer: 64 * 1024 * 1024});
+          const api = path => execFileSync('gh', ['api', `repos/${repo}/${path}`, ...(path.endsWith('/logs') ? ['--allow-escape-sequences'] : [])], {encoding: 'utf8', maxBuffer: 64 * 1024 * 1024});
           const { jobs } = JSON.parse(api(`actions/runs/${run}/jobs?per_page=100`));
           for (const job of jobs.filter(job => job.conclusion === 'failure')) {
-            const lines = api(`actions/jobs/${job.id}/logs`).replace(/\u001b\[[0-9;]*m/g, '').split('\n');
+            const lines = api(`actions/jobs/${job.id}/logs`).replace(/\u001b\[[0-?]*[ -/]*[@-~]/g, '').split('\n');
             const selected = new Set();
             lines.forEach((line, i) => {
               if (/\b(?:FAIL|TIMEOUT|SIGSEGV)\b|panicked at|assertion.*failed|Summary /.test(line)) {
