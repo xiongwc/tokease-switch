@@ -1,3 +1,13 @@
+# tokease-switch
+
+A fork of [CC Switch](https://github.com/farion1231/cc-switch) with built-in [TokEase](https://tokease.com) presets. Choose **TokEase** and paste your [API Key](https://tokease.com/console/token) to get started. Universal providers can configure Claude, Codex and Gemini with the same key.
+
+Download this fork from [tokease-switch Releases](https://github.com/xiongwc/tokease-switch/releases/latest). Initial macOS builds are ad-hoc signed without Apple notarization. See [release notes](docs/release-notes/v4.0.53-tokease.md).
+
+The original project documentation and credits are retained below. Its upstream download links refer to CC Switch; use the link above for this fork.
+
+---
+
 <div align="center">
 
 # CC Switch

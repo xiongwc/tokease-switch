@@ -1,0 +1,19 @@
+{
+  "version": "4.0.53",
+  "items": [
+    {
+      "type": "new",
+      "zh": "新增 TokEase 预设，填写 Key 即可配置多个客户端",
+      "zh-TW": "新增 TokEase 預設，填寫 Key 即可配置多個用戶端",
+      "en": "TokEase presets prefill endpoints and models: just add your API key.",
+      "ja": "TokEase プリセットを追加。API キーだけで各アプリを設定。"
+    },
+    {
+      "type": "improve",
+      "zh": "以 tokease-switch 发布，使用独立的下载和更新通道",
+      "zh-TW": "以 tokease-switch 發佈，使用獨立的下載與更新通道",
+      "en": "tokease-switch now has its own installers and signed update channel.",
+      "ja": "tokease-switch 専用の配布と署名付き更新に対応。"
+    }
+  ]
+}

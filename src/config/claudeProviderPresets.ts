@@ -1,3 +1,4 @@
+import { TOKEASE, tokeasePresetMetadata } from "./tokease";
 /**
  * 预设供应商配置模板
  */
@@ -75,6 +76,22 @@ export interface ProviderPreset extends PresetFamilyFields {
 }
 
 export const providerPresets: ProviderPreset[] = [
+  {
+    ...tokeasePresetMetadata,
+    apiFormat: "anthropic",
+    endpointCandidates: [TOKEASE.baseUrl],
+    settingsConfig: {
+      env: {
+        ANTHROPIC_BASE_URL: TOKEASE.baseUrl,
+        ANTHROPIC_AUTH_TOKEN: "",
+        ANTHROPIC_MODEL: TOKEASE.claudeModel,
+        // TokEase does not currently list Haiku; use an available model for this role.
+        ANTHROPIC_DEFAULT_HAIKU_MODEL: TOKEASE.claudeModel,
+        ANTHROPIC_DEFAULT_SONNET_MODEL: TOKEASE.claudeModel,
+        ANTHROPIC_DEFAULT_OPUS_MODEL: TOKEASE.claudeOpusModel,
+      },
+    },
+  },
   {
     name: "TokenPlus",
     websiteUrl: "https://www.tokenplus.cn/",

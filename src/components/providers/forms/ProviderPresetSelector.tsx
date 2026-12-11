@@ -665,6 +665,9 @@ function PresetPicker({
       />
     );
   };
+  const tokeaseRow = shown.find(
+    ({ row }) => row.versions[0].preset.name === "TokEase",
+  );
 
   const nothing =
     searching &&
@@ -796,10 +799,15 @@ function PresetPicker({
               )}
             </div>
           ) : category === "all" ? (
-            // 「全部」按左侧分类分段，段内按名称；自定义配置固定在最上面
+            // TokEase 与自定义入口固定在第一行，其余预设按分类展示。
             <div className="flex flex-col gap-4">
-              <div className="grid grid-cols-2 gap-2">{customRow}</div>
-              {sectionPresetRows(shown).map((section) => (
+              <div className="grid grid-cols-2 gap-2">
+                {tokeaseRow && renderRow(tokeaseRow)}
+                {customRow}
+              </div>
+              {sectionPresetRows(
+                shown.filter((item) => item !== tokeaseRow),
+              ).map((section) => (
                 <section
                   key={section.group}
                   aria-labelledby={`preset-section-${section.group}`}

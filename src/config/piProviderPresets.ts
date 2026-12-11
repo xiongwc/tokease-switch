@@ -1,3 +1,4 @@
+import { TOKEASE, tokeasePresetMetadata } from "./tokease";
 import type { ProviderCategory } from "@/types";
 import type { PresetTheme } from "./claudeProviderPresets";
 import {
@@ -313,6 +314,22 @@ const gpt6Models = (): PiPresetModel[] => [
  * another application's presets at runtime.
  */
 const piProviderPresetDefinitions: PiProviderPreset[] = [
+  {
+    ...tokeasePresetMetadata,
+    providerKey: "cc-switch-tokease",
+    settingsConfig: {
+      name: TOKEASE.name,
+      baseUrl: TOKEASE.openaiBaseUrl,
+      api: "openai-responses",
+      apiKey: "",
+      models: [
+        piModel("openai/gpt-6.2-sol", {
+          id: TOKEASE.codexModel,
+          name: TOKEASE.codexModel,
+        }),
+      ],
+    },
+  },
   {
     name: "TokenPlus",
     websiteUrl: "https://www.tokenplus.cn/",

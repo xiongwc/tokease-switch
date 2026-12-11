@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "CC Switch",
-  "version": "4.0.52",
-  "identifier": "com.ccswitch.desktop",
+  "productName": "tokease-switch",
+  "version": "4.0.53",
+  "identifier": "com.tokease.switch",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:3000",
@@ -16,7 +16,10 @@
         "label": "main",
         "title": "",
         "titleBarStyle": "Overlay",
-        "trafficLightPosition": { "x": 14, "y": 16 },
+        "trafficLightPosition": {
+          "x": 14,
+          "y": 16
+        },
         "width": 1000,
         "height": 650,
         "minWidth": 900,
@@ -39,12 +42,12 @@
     "active": true,
     "targets": "all",
     "createUpdaterArtifacts": true,
-    "publisher": "CC Switch",
-    "homepage": "https://ccswitch.io",
+    "publisher": "TokEase",
+    "homepage": "https://tokease.com",
     "copyright": "Copyright (c) 2025 Jason Young",
     "category": "DeveloperTool",
-    "shortDescription": "All-in-One Assistant for Claude Code, Codex & Gemini CLI",
-    "longDescription": "CC Switch is an All-in-One Assistant for Claude Code, Codex & Gemini CLI.",
+    "shortDescription": "TokEase API configuration manager for AI coding assistants",
+    "longDescription": "tokease-switch makes TokEase API keys easy to use with Claude Code, Codex, Gemini CLI and other AI coding assistants.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -64,14 +67,15 @@
   "plugins": {
     "deep-link": {
       "desktop": {
-        "schemes": ["ccswitch"]
+        "schemes": [
+          "ccswitch"
+        ]
       }
     },
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEM4MDI4QzlBNTczOTI4RTMKUldUaktEbFhtb3dDeUM5US9kT0FmdGR5Ti9vQzcwa2dTMlpibDVDUmQ2M0VGTzVOWnd0SGpFVlEK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQ1NkJDNkJEOTUxMzE5RjYKUldUMkdST1Z2Y1pyUmNhOG9jSUU4QzlPd29QRGlVdGx6dzdzOExkQUFQZ1hxK3BxZGV3bjJydFAK",
       "endpoints": [
-        "https://dl.ccswitch.io/latest.json",
-        "https://github.com/farion1231/cc-switch/releases/latest/download/latest.json"
+        "https://github.com/xiongwc/tokease-switch/releases/latest/download/latest.json"
       ]
     }
   }

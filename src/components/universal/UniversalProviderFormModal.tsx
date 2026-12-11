@@ -16,6 +16,7 @@ import {
   createUniversalProviderFromPreset,
   type UniversalProviderPreset,
 } from "@/config/universalProviderPresets";
+import { settingsApi } from "@/lib/api";
 import { deepClone } from "@/utils/deepClone";
 
 interface UniversalProviderFormModalProps {
@@ -89,7 +90,7 @@ export function UniversalProviderFormModal({
       const defaultPreset = initialPreset || universalProviderPresets[0];
       setSelectedPreset(defaultPreset);
       setName(defaultPreset.name);
-      setBaseUrl("");
+      setBaseUrl(defaultPreset.defaultBaseUrl || "");
       setApiKey("");
       setWebsiteUrl(defaultPreset.websiteUrl || "");
       setNotes("");
@@ -106,6 +107,8 @@ export function UniversalProviderFormModal({
       setSelectedPreset(preset);
       if (!isEditMode) {
         setName(preset.name);
+        setBaseUrl(preset.defaultBaseUrl || "");
+        setWebsiteUrl(preset.websiteUrl || "");
         setClaudeEnabled(preset.defaultApps.claude);
         setCodexEnabled(preset.defaultApps.codex);
         setGeminiEnabled(preset.defaultApps.gemini);
@@ -157,12 +160,14 @@ export function UniversalProviderFormModal({
     const codexBaseUrl = baseUrl.endsWith("/v1")
       ? baseUrl
       : `${baseUrl.replace(/\/+$/, "")}/v1`;
+    const providerName =
+      selectedPreset?.providerType === "tokease" ? "TokEase" : "NewAPI";
     const configToml = `model_provider = "custom"
 model = "${model}"
 model_reasoning_effort = "${reasoningEffort}"
 
 [model_providers.custom]
-name = "NewAPI"
+name = "${providerName}"
 base_url = "${codexBaseUrl}"
 wire_api = "responses"
 requires_openai_auth = true`;
@@ -172,7 +177,7 @@ requires_openai_auth = true`;
       },
       config: configToml,
     };
-  }, [codexEnabled, baseUrl, apiKey, models.codex]);
+  }, [codexEnabled, baseUrl, apiKey, models.codex, selectedPreset]);
 
   // 计算 Gemini 配置 JSON 预览
   const geminiConfigJson = useMemo(() => {
@@ -422,9 +427,23 @@ requires_openai_auth = true`;
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="apiKey">
-              {t("universalProvider.apiKey", { defaultValue: "API Key" })}
-            </Label>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="apiKey">
+                {t("universalProvider.apiKey", { defaultValue: "API Key" })}
+              </Label>
+              {selectedPreset?.apiKeyUrl && (
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  onClick={() =>
+                    void settingsApi.openExternal(selectedPreset.apiKeyUrl!)
+                  }
+                >
+                  {t("providerForm.getApiKey", { defaultValue: "Get API Key" })}
+                </Button>
+              )}
+            </div>
             <div className="relative">
               <Input
                 id="apiKey"

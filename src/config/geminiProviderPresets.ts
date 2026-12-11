@@ -1,3 +1,4 @@
+import { TOKEASE, tokeasePresetMetadata } from "./tokease";
 import type { ProviderCategory } from "@/types";
 import type { AgyPresetModel } from "./agyPresetModels";
 import type { PresetFamilyFields } from "./presetFamilies";
@@ -42,6 +43,19 @@ export interface GeminiProviderPreset extends PresetFamilyFields {
 }
 
 export const geminiProviderPresets: GeminiProviderPreset[] = [
+  {
+    ...tokeasePresetMetadata,
+    settingsConfig: {
+      env: {
+        GOOGLE_GEMINI_BASE_URL: TOKEASE.baseUrl,
+        GEMINI_API_KEY: "",
+        GEMINI_MODEL: TOKEASE.geminiModel,
+      },
+    },
+    baseURL: TOKEASE.baseUrl,
+    model: TOKEASE.geminiModel,
+    endpointCandidates: [TOKEASE.baseUrl],
+  },
   {
     name: "Google Official",
     websiteUrl: "https://ai.google.dev/",

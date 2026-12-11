@@ -38,10 +38,10 @@ permissions:
 concurrency:
   group: sync-r2
   cancel-in-progress: false
-  queue: max
 
 jobs:
   sync-to-r2:
+    if: github.repository == 'farion1231/cc-switch'
     name: Sync release to R2
     runs-on: ubuntu-22.04
     env:

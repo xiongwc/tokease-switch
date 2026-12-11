@@ -1,3 +1,15 @@
+# tokease-switch
+
+[TokEase](https://tokease.com) API 配置管理工具，fork 自 [CC Switch](https://github.com/farion1231/cc-switch)（MIT）。保留上游功能，内置优先显示的 TokEase 预设、统一供应商和独立的签名更新通道。
+
+**快速开始：** 从本仓库 [Releases](https://github.com/xiongwc/tokease-switch/releases/latest) 下载 → 添加供应商 → 选择 **TokEase** → 粘贴 [API Key](https://tokease.com/console/token) → 保存并启用。统一供应商可用同一个 Key 配置 Claude、Codex、Gemini。
+
+**Downloads and updates for this fork:** [tokease-switch Releases](https://github.com/xiongwc/tokease-switch/releases/latest). Initial macOS builds are ad-hoc signed without Apple notarization. See [release notes](docs/release-notes/v4.0.53-tokease.md) for platform and compatibility details.
+
+以下保留上游项目介绍与致谢。下方上游下载链接、网站和品牌属于原 CC Switch 项目；本 fork 请使用上方 Releases。
+
+---
+
 <div align="center">
 
 # CC Switch

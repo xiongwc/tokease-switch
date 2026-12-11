@@ -1,3 +1,4 @@
+import { TOKEASE, tokeasePresetMetadata } from "./tokease";
 /**
  * Codex 预设供应商配置模板
  */
@@ -209,6 +210,18 @@ const miniMaxModels = (): CodexCatalogModel[] =>
   ]);
 
 export const codexProviderPresets: CodexProviderPreset[] = [
+  {
+    ...tokeasePresetMetadata,
+    auth: generateThirdPartyAuth(""),
+    config: generateThirdPartyConfig(
+      "tokease",
+      TOKEASE.openaiBaseUrl,
+      TOKEASE.codexModel,
+    ),
+    apiFormat: "openai_responses",
+    endpointCandidates: [TOKEASE.openaiBaseUrl],
+    modelCatalog: modelCatalog([TOKEASE.codexModel]),
+  },
   {
     name: "OpenAI Official",
     websiteUrl: "https://chatgpt.com/codex",

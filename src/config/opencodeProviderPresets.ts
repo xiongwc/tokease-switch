@@ -1,3 +1,4 @@
+import { TOKEASE, tokeasePresetMetadata } from "./tokease";
 import type { ProviderCategory, OpenCodeProviderConfig } from "../types";
 import type { PresetTheme, TemplateValueConfig } from "./claudeProviderPresets";
 import type { PresetFamilyFields } from "./presetFamilies";
@@ -647,6 +648,17 @@ const miniMaxModels = (): OpenCodeProviderConfig["models"] => ({
 });
 
 export const opencodeProviderPresets: OpenCodeProviderPreset[] = [
+  {
+    ...tokeasePresetMetadata,
+    settingsConfig: {
+      npm: "@ai-sdk/openai",
+      name: TOKEASE.name,
+      options: { baseURL: TOKEASE.openaiBaseUrl, apiKey: "" },
+      models: {
+        [TOKEASE.codexModel]: { name: TOKEASE.codexModel, reasoning: true },
+      },
+    },
+  },
   {
     name: "TokenPlus",
     websiteUrl: "https://www.tokenplus.cn/",

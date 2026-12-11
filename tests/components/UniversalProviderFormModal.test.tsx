@@ -46,6 +46,49 @@ const makeProvider = (id: string, apiKey: string): UniversalProvider => ({
 });
 
 describe("UniversalProviderFormModal state reset", () => {
+  it("only needs an API key to save the default TokEase configuration", () => {
+    const onSave = vi.fn();
+    const { getByRole } = render(
+      <UniversalProviderFormModal isOpen onClose={vi.fn()} onSave={onSave} />,
+    );
+    expect(document.getElementById("name")).toHaveValue("TokEase");
+    expect(document.getElementById("baseUrl")).toHaveValue(
+      "https://tokease.com",
+    );
+    fireEvent.change(document.getElementById("apiKey")!, {
+      target: { value: "sk-tokease-test" },
+    });
+    fireEvent.click(getByRole("button", { name: "添加" }));
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "TokEase",
+        providerType: "tokease",
+        baseUrl: "https://tokease.com",
+        apiKey: "sk-tokease-test",
+        apps: { claude: true, codex: true, gemini: true },
+      }),
+    );
+  });
+
+  it("resets gateway defaults when changing presets while keeping the entered key", () => {
+    const { getByRole } = render(
+      <UniversalProviderFormModal isOpen onClose={vi.fn()} onSave={vi.fn()} />,
+    );
+    fireEvent.change(document.getElementById("apiKey")!, {
+      target: { value: "sk-entered" },
+    });
+    fireEvent.click(getByRole("button", { name: "NewAPI" }));
+    expect(document.getElementById("baseUrl")).toHaveValue("");
+    expect(document.getElementById("websiteUrl")).toHaveValue(
+      "https://www.newapi.pro",
+    );
+    fireEvent.click(getByRole("button", { name: "TokEase" }));
+    expect(document.getElementById("baseUrl")).toHaveValue(
+      "https://tokease.com",
+    );
+    expect(document.getElementById("apiKey")).toHaveValue("sk-entered");
+  });
+
   it("resets showApiKey to password mode when switching providers or reopening", () => {
     const first = makeProvider("p1", "sk-first");
     const second = makeProvider("p2", "sk-second");

@@ -10,6 +10,7 @@ import type {
   UniversalProviderApps,
   UniversalProviderModels,
 } from "@/types";
+import { TOKEASE } from "./tokease";
 import { deepClone } from "@/utils/deepClone";
 
 /**
@@ -24,6 +25,10 @@ export interface UniversalProviderPreset {
   defaultApps: UniversalProviderApps;
   /** 默认模型配置 */
   defaultModels: UniversalProviderModels;
+  /** 预填的网关根地址 */
+  defaultBaseUrl?: string;
+  /** API Key 管理页面 */
+  apiKeyUrl?: string;
   /** 网站链接 */
   websiteUrl?: string;
   /** 图标名称 */
@@ -59,6 +64,28 @@ const NEWAPI_DEFAULT_MODELS: UniversalProviderModels = {
  * 统一供应商预设列表
  */
 export const universalProviderPresets: UniversalProviderPreset[] = [
+  {
+    name: TOKEASE.name,
+    providerType: "tokease",
+    defaultApps: { claude: true, codex: true, gemini: true },
+    defaultBaseUrl: TOKEASE.baseUrl,
+    apiKeyUrl: TOKEASE.apiKeyUrl,
+    defaultModels: {
+      claude: {
+        model: TOKEASE.claudeModel,
+        haikuModel: TOKEASE.claudeModel,
+        sonnetModel: TOKEASE.claudeModel,
+        opusModel: TOKEASE.claudeOpusModel,
+      },
+      codex: { model: TOKEASE.codexModel, reasoningEffort: "high" },
+      gemini: { model: TOKEASE.geminiModel },
+    },
+    websiteUrl: TOKEASE.websiteUrl,
+    icon: TOKEASE.icon,
+    iconColor: TOKEASE.iconColor,
+    description:
+      "TokEase · 词易：填写 API Key，同步配置 Claude、Codex 和 Gemini",
+  },
   {
     name: "NewAPI",
     providerType: "newapi",

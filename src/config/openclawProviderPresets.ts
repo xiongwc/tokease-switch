@@ -1,3 +1,4 @@
+import { TOKEASE, tokeasePresetMetadata } from "./tokease";
 /**
  * OpenClaw provider presets configuration
  * OpenClaw uses models.providers structure with custom provider configs
@@ -667,6 +668,15 @@ const microsoftFoundryModels = (): NonNullable<
  * OpenClaw provider presets list
  */
 export const openclawProviderPresets: OpenClawProviderPreset[] = [
+  {
+    ...tokeasePresetMetadata,
+    settingsConfig: {
+      baseUrl: TOKEASE.openaiBaseUrl,
+      apiKey: "",
+      api: "openai-responses",
+      models: [{ id: TOKEASE.codexModel, name: TOKEASE.codexModel }],
+    },
+  },
   {
     name: "TokenPlus",
     websiteUrl: "https://www.tokenplus.cn/",

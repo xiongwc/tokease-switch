@@ -156,6 +156,38 @@ exports[`ProviderForm 预设新增行金标 > claude > RelaxyCode 1`] = `
 }
 `;
 
+exports[`ProviderForm 预设新增行金标 > claude > TokEase 1`] = `
+{
+  "apiKeyLocations": [
+    "settingsConfig.env.ANTHROPIC_AUTH_TOKEN",
+  ],
+  "row": {
+    "icon": "newapi",
+    "iconColor": "#00A67E",
+    "meta": {
+      "apiFormat": "anthropic",
+      "endpointAutoSelect": true,
+    },
+    "name": "TokEase",
+    "notes": "",
+    "presetCategory": "aggregator",
+    "presetId": "claude-<index>",
+    "settingsConfig": {
+      "env": {
+        "ANTHROPIC_AUTH_TOKEN": "sk-golden-test",
+        "ANTHROPIC_BASE_URL": "https://tokease.com",
+        "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-sonnet-5",
+        "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5",
+        "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5",
+        "ANTHROPIC_MODEL": "claude-sonnet-5",
+        "CLAUDE_CODE_AUTO_MODE_SERVER": "0",
+      },
+    },
+    "websiteUrl": "https://tokease.com",
+  },
+}
+`;
+
 exports[`ProviderForm 预设新增行金标 > codex > E-FlowCode 1`] = `
 {
   "apiKeyLocations": [
@@ -259,6 +291,48 @@ exports[`ProviderForm 预设新增行金标 > codex > OpenAI Official 1`] = `
       "config": "",
     },
     "websiteUrl": "https://chatgpt.com/codex",
+  },
+}
+`;
+
+exports[`ProviderForm 预设新增行金标 > codex > TokEase 1`] = `
+{
+  "apiKeyLocations": [
+    "settingsConfig.auth.OPENAI_API_KEY",
+  ],
+  "row": {
+    "icon": "newapi",
+    "iconColor": "#00A67E",
+    "meta": {
+      "apiFormat": "openai_responses",
+      "endpointAutoSelect": true,
+    },
+    "name": "TokEase",
+    "notes": "",
+    "presetCategory": "aggregator",
+    "presetId": "codex-<index>",
+    "settingsConfig": {
+      "auth": {
+        "OPENAI_API_KEY": "sk-golden-test",
+      },
+      "config": "model_provider = "custom"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
+
+[model_providers.custom]
+name = "tokease"
+base_url = "https://tokease.com/v1"
+wire_api = "responses"
+requires_openai_auth = true",
+      "modelCatalog": {
+        "models": [
+          {
+            "model": "gpt-6.2-sol",
+          },
+        ],
+      },
+    },
+    "websiteUrl": "https://tokease.com",
   },
 }
 `;

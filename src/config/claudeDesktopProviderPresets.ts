@@ -1,3 +1,4 @@
+import { TOKEASE, tokeasePresetMetadata } from "./tokease";
 /**
  * Claude Desktop 预设供应商配置模板
  *
@@ -148,6 +149,18 @@ const brandedRoutes = (
 };
 
 export const claudeDesktopProviderPresets: ClaudeDesktopProviderPreset[] = [
+  {
+    ...tokeasePresetMetadata,
+    baseUrl: TOKEASE.baseUrl,
+    mode: "proxy",
+    apiFormat: "anthropic",
+    modelRoutes: brandedRoutes(
+      TOKEASE.claudeModel,
+      TOKEASE.claudeOpusModel,
+      TOKEASE.claudeModel,
+    ),
+    endpointCandidates: [TOKEASE.baseUrl],
+  },
   {
     name: "TokenPlus",
     websiteUrl: "https://www.tokenplus.cn/",

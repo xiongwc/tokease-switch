@@ -1040,6 +1040,11 @@ impl UniversalProvider {
             base_trimmed.to_string()
         };
 
+        let provider_name = if self.provider_type == "tokease" {
+            "TokEase"
+        } else {
+            "NewAPI"
+        };
         // 生成 Codex 的 config.toml 内容
         let config_toml = format!(
             r#"model_provider = "custom"
@@ -1047,7 +1052,7 @@ model = "{model}"
 model_reasoning_effort = "{reasoning_effort}"
 
 [model_providers.custom]
-name = "NewAPI"
+name = "{provider_name}"
 base_url = "{codex_base_url}"
 wire_api = "responses"
 requires_openai_auth = true"#
@@ -1672,6 +1677,40 @@ mod tests {
                 .pointer("/auth/OPENAI_API_KEY")
                 .and_then(|item| item.as_str()),
             Some("api-key")
+        );
+    }
+
+    #[test]
+    fn tokease_universal_provider_generates_native_codex_config() {
+        let mut universal = UniversalProvider::new(
+            "tokease-test".to_string(),
+            "TokEase".to_string(),
+            "tokease".to_string(),
+            "https://tokease.com".to_string(),
+            "sk-test".to_string(),
+        );
+        universal.apps.codex = true;
+        universal.models.codex = Some(CodexModelConfig {
+            model: Some("gpt-6.2-sol".to_string()),
+            reasoning_effort: Some("high".to_string()),
+        });
+        let provider = universal.to_codex_provider().expect("codex provider");
+        let config: toml::Value = provider.settings_config["config"]
+            .as_str()
+            .unwrap()
+            .parse()
+            .unwrap();
+        assert_eq!(config["model"].as_str(), Some("gpt-6.2-sol"));
+        let upstream = &config["model_providers"]["custom"];
+        assert_eq!(upstream["name"].as_str(), Some("TokEase"));
+        assert_eq!(
+            upstream["base_url"].as_str(),
+            Some("https://tokease.com/v1")
+        );
+        assert_eq!(upstream["wire_api"].as_str(), Some("responses"));
+        assert_eq!(
+            provider.settings_config["auth"]["OPENAI_API_KEY"],
+            "sk-test"
         );
     }
 

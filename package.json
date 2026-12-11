@@ -1,7 +1,7 @@
 {
-  "name": "cc-switch",
-  "version": "4.0.52",
-  "description": "All-in-One Assistant for Claude Code, Codex & Gemini CLI",
+  "name": "tokease-switch",
+  "version": "4.0.53",
+  "description": "TokEase API configuration manager for AI coding assistants",
   "type": "module",
   "scripts": {
     "dev": "pnpm tauri dev",
