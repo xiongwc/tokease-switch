@@ -62,7 +62,7 @@ jobs:
           node --input-type=module - <<'JS'
           import { readFileSync } from 'node:fs';
           const diff = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/validation-diff.json`, 'utf8'));
-          const allowed = /^(docs\/|tests\/|\.github\/|scripts\/|src-tauri\/(\.config\/|tests\/)|README)/;
+          const allowed = /^(docs\/|tests\/|\.github\/|scripts\/|src-tauri\/(\.config\/|tests\/|src\/tray\/tests\.rs$)|README)/;
           if (!['ahead', 'identical'].includes(diff.status) || diff.files.some(file => !allowed.test(file.filename))) throw new Error('CI must validate the same application source as the release build');
           JS
           git show "$TAG:src-tauri/tauri.conf.json" > "$RUNNER_TEMP/release-config.json"
