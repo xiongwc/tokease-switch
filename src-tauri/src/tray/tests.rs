@@ -2327,7 +2327,10 @@ fn quit_says_the_routing_service_stops_only_while_it_is_in_use() {
         }
     };
     assert_eq!(quit_text(&zh(), false), "退出 tokease-switch");
-    assert_eq!(quit_text(&zh(), true), "退出 tokease-switch（路由服务会停止）");
+    assert_eq!(
+        quit_text(&zh(), true),
+        "退出 tokease-switch（路由服务会停止）"
+    );
     assert_eq!(
         quit_text(&en(), true),
         "Quit tokease-switch (stops the routing service)"
