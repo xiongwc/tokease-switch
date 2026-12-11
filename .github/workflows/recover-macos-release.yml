@@ -1,0 +1,119 @@
+name: Recover macOS release packaging
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (vX.Y.Z)
+        required: true
+        type: string
+      source_run_id:
+        description: Release run with successful Windows, Linux and macOS binary builds
+        required: true
+        type: number
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: recover-macos-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  bundle:
+    runs-on: macos-15-intel
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+      APPLE_SIGNING_IDENTITY: '-'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag }}
+      - name: Validate original builds and tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]
+          export RELEASE_SHA=$(git rev-parse HEAD)
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" > "$RUNNER_TEMP/source-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/jobs?per_page=100" > "$RUNNER_TEMP/source-jobs.json"
+          node --input-type=module - <<'JS'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const run = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/source-run.json`, 'utf8'));
+          const { jobs } = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/source-jobs.json`, 'utf8'));
+          const required = ['Build macOS binary (aarch64-apple-darwin)', 'Build macOS binary (x86_64-apple-darwin)', 'release (windows-2022)', 'release (windows-11-arm, arm64)', 'release (ubuntu-22.04)', 'release (ubuntu-22.04-arm, arm64)'];
+          if (run.path !== '.github/workflows/release.yml' || run.head_sha !== process.env.RELEASE_SHA || required.some(name => !jobs.some(job => job.name === name && job.conclusion === 'success'))) throw new Error('All original platform builds must have succeeded at the release tag');
+          writeFileSync('release-provenance.json', JSON.stringify({ tag: process.env.TAG, source_sha: run.head_sha, source_run_id: Number(process.env.SOURCE_RUN_ID) }));
+          JS
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+      - name: Read Rust toolchain
+        id: rust
+        run: echo "channel=$(sed -nE 's/^channel *= *"([^"]+)".*/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ steps.rust.outputs.channel }}
+      - name: Install frontend tooling
+        env:
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+        run: |
+          corepack enable
+          corepack install
+          pnpm install --frozen-lockfile
+      - uses: ./.github/actions/prepare-tauri-signing-key
+        with:
+          private-key: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          password: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      - name: Download original macOS binaries
+        uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run_id }}
+          pattern: macos-binary-*
+          path: macos-binaries
+      - name: Download original Windows and Linux packages
+        uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run_id }}
+          pattern: release-assets-*
+          merge-multiple: true
+          path: release-assets
+      - name: Merge and package macOS application
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=src-tauri/target/universal-apple-darwin/release
+          mkdir -p "$out"
+          lipo -create -output "$out/tokease-switch" \
+            macos-binaries/macos-binary-aarch64-apple-darwin/tokease-switch \
+            macos-binaries/macos-binary-x86_64-apple-darwin/tokease-switch
+          chmod +x "$out/tokease-switch"
+          pnpm tauri bundle --target universal-apple-darwin --bundles app
+          bundle="$out/bundle/macos"
+          app="$bundle/tokease-switch.app"
+          tar=$(find "$bundle" -name '*.tar.gz' -type f | head -1)
+          test -d "$app"
+          test -s "$tar"
+          test -s "$tar.sig"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          prefix="tokease-switch-$TAG-macOS"
+          cp "$tar" "release-assets/$prefix.tar.gz"
+          cp "$tar.sig" "release-assets/$prefix.tar.gz.sig"
+          ditto -c -k --sequesterRsrc --keepParent "$app" "release-assets/$prefix.zip"
+          stage="$RUNNER_TEMP/tokease-dmg-stage"
+          mkdir -p "$stage"
+          ditto "$app" "$stage/tokease-switch.app"
+          ln -s /Applications "$stage/Applications"
+          hdiutil create -volname tokease-switch -srcfolder "$stage" -ov -format UDZO "release-assets/$prefix.dmg"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-assets-recovered
+          path: release-assets/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-provenance
+          path: release-provenance.json
+          if-no-files-found: error

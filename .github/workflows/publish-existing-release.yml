@@ -39,6 +39,7 @@ jobs:
           node-version: '20'
 
       - name: Validate source build and CI
+        id: source
         shell: bash
         run: |
           set -euo pipefail
@@ -50,11 +51,13 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" > "$RUNNER_TEMP/source-run.json"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$VALIDATION_RUN_ID" > "$RUNNER_TEMP/validation-run.json"
           node --input-type=module - <<'JS'
-          import { readFileSync } from 'node:fs';
+          import { readFileSync, appendFileSync } from 'node:fs';
           const read = name => JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/${name}.json`, 'utf8'));
           const build = read('source-run');
           const validation = read('validation-run');
-          if (build.conclusion !== 'success' || build.path !== '.github/workflows/release.yml' || build.head_sha !== process.env.RELEASE_SHA) throw new Error('Source build must be successful and match the release tag');
+          const recovered = build.path === '.github/workflows/recover-macos-release.yml';
+          if (build.conclusion !== 'success' || (!recovered && (build.path !== '.github/workflows/release.yml' || build.head_sha !== process.env.RELEASE_SHA))) throw new Error('Source build must be successful and match the release tag');
+          appendFileSync(process.env.GITHUB_OUTPUT, `recovered=${recovered}\n`);
           if (validation.conclusion !== 'success' || validation.path !== '.github/workflows/ci.yml' || validation.head_branch !== 'main') throw new Error('CI validation must have passed on main');
           JS
           validation_sha=$(jq -r .head_sha "$RUNNER_TEMP/validation-run.json")
@@ -76,6 +79,32 @@ jobs:
           pattern: release-assets-*
           merge-multiple: true
           path: release-assets
+
+      - name: Download recovery provenance
+        if: steps.source.outputs.recovered == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run_id }}
+          name: release-provenance
+          path: source-provenance
+
+      - name: Validate recovered package provenance
+        if: steps.source.outputs.recovered == 'true'
+        shell: bash
+        run: |
+          export RELEASE_SHA=$(git rev-parse "$TAG^{commit}")
+          node --input-type=module - <<'JS'
+          import { readFileSync } from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          const provenance = JSON.parse(readFileSync('source-provenance/release-provenance.json', 'utf8'));
+          if (provenance.tag !== process.env.TAG || provenance.source_sha !== process.env.RELEASE_SHA || !Number.isSafeInteger(provenance.source_run_id)) throw new Error('Recovery provenance does not match the release tag');
+          const api = path => JSON.parse(execFileSync('gh', ['api', `repos/${process.env.GITHUB_REPOSITORY}/${path}`], { encoding: 'utf8' }));
+          const original = api(`actions/runs/${provenance.source_run_id}`);
+          const { jobs } = api(`actions/runs/${provenance.source_run_id}/jobs?per_page=100`);
+          const required = ['Build macOS binary (aarch64-apple-darwin)', 'Build macOS binary (x86_64-apple-darwin)', 'release (windows-2022)', 'release (windows-11-arm, arm64)', 'release (ubuntu-22.04)', 'release (ubuntu-22.04-arm, arm64)'];
+          if (original.path !== '.github/workflows/release.yml' || original.head_sha !== process.env.RELEASE_SHA || required.some(name => !jobs.some(job => job.name === name && job.conclusion === 'success'))) throw new Error('Original binary builds must all match the release tag and have succeeded');
+          JS
 
       - name: Verify signatures and generate updater manifest
         run: node scripts/prepare-release-assets.mjs release-assets "$TAG" "$RUNNER_TEMP/release-config.json"

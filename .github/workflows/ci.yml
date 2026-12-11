@@ -370,9 +370,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 显式固定镜像版本（与 release.yml 的 macos-15、wsl2-nightly.yml 的 windows-2025 对齐），
+        # 显式固定镜像版本（与 release.yml 的 macos-15-intel、wsl2-nightly.yml 的 windows-2025 对齐），
         # 避免 *-latest 静默滚动引入性能或环境回归。
-        os: [ubuntu-22.04, windows-2025, macos-15]
+        os: [ubuntu-22.04, windows-2025, macos-15-intel]
     steps:
       - name: Determine backend check scope
         id: scope
@@ -495,7 +495,7 @@ jobs:
         if: steps.scope.outputs.run_tests == 'true'
         run: cargo nextest run --manifest-path src-tauri/Cargo.toml --profile ci
 
-      # macOS runner 仅 3 vCPU / 7 GB RAM：
+      # macOS 保留分段编译以降低链接时的内存峰值：
       # 1. 开启 CARGO_INCREMENTAL=1（Cargo 自动将 dev/test codegen-units 从 16 放开到 256），
       #    在实测 macos-15 暖依赖缓存下冷编 --lib 从 4m24s 降至 3m42s 且 vm.swapusage=0；
       # 2. 按 --lib 与 --test '*' 两段拆分执行，取代旧的 Prebuild --lib --no-run + 全量 nextest，
