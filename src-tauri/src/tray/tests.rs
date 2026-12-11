@@ -1914,7 +1914,7 @@ fn top_level_order_is_open_apps_lightweight_website_quit() {
             "轻量模式",
             "---",
             "打开官方网站",
-            "退出 CC Switch",
+            "退出 tokease-switch",
         ]
     );
     assert!(matches!(&menu[3], TrayEntry::Item { id, .. } if id == "nav:add:grokbuild"));
@@ -2326,11 +2326,11 @@ fn quit_says_the_routing_service_stops_only_while_it_is_in_use() {
             other => panic!("last entry is not quit: {other:?}"),
         }
     };
-    assert_eq!(quit_text(&zh(), false), "退出 CC Switch");
-    assert_eq!(quit_text(&zh(), true), "退出 CC Switch（路由服务会停止）");
+    assert_eq!(quit_text(&zh(), false), "退出 tokease-switch");
+    assert_eq!(quit_text(&zh(), true), "退出 tokease-switch（路由服务会停止）");
     assert_eq!(
         quit_text(&en(), true),
-        "Quit CC Switch (stops the routing service)"
+        "Quit tokease-switch (stops the routing service)"
     );
     for &language in crate::settings::LANGUAGES {
         let texts = TrayTexts::from_language(language);
@@ -2356,7 +2356,7 @@ fn quit_says_the_routing_service_stops_only_while_it_is_in_use() {
 
 #[test]
 fn tooltip_names_the_first_problem_and_is_plain_otherwise() {
-    assert_eq!(tray_tooltip(&zh(), &[]), "CC Switch");
+    assert_eq!(tray_tooltip(&zh(), &[]), "tokease-switch");
     let problems = [
         TrayProblem::ServiceDown { port: 15721 },
         TrayProblem::SwitchFailed {
@@ -2366,7 +2366,7 @@ fn tooltip_names_the_first_problem_and_is_plain_otherwise() {
     ];
     assert_eq!(
         tray_tooltip(&zh(), &problems),
-        "CC Switch · 需要处理：路由服务没在运行（端口 15721）"
+        "tokease-switch · 需要处理：路由服务没在运行（端口 15721）"
     );
     let long = [TrayProblem::SwitchFailed {
         app: AppType::Codex,
@@ -3272,7 +3272,7 @@ fn indicator_update_skips_initial_default_tooltip_and_tracks_problem_transitions
     );
 
     // 出现问题：图标和提示都需要更新
-    let problem_tip = "CC Switch · 需要处理：路由服务没在运行".to_string();
+    let problem_tip = "tokease-switch · 需要处理：路由服务没在运行".to_string();
     assert_eq!(
         plan_indicator_update(&mut applied, true, problem_tip.clone(), true),
         (true, true)
