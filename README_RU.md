@@ -19,7 +19,7 @@ The original project documentation and credits are retained below. Its upstream 
 [![Version](https://img.shields.io/github/v/release/farion1231/cc-switch?color=blue&label=version)](https://github.com/farion1231/cc-switch/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](https://github.com/farion1231/cc-switch/releases)
 [![Built with Tauri](https://img.shields.io/badge/built%20with-Tauri%202-orange.svg)](https://tauri.app/)
-[![Downloads](https://img.shields.io/github/downloads/farion1231/cc-switch/total)](https://github.com/farion1231/cc-switch/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/xiongwc/tokease-switch/total)](https://github.com/xiongwc/tokease-switch/releases/latest)
 
 <a href="https://trendshift.io/repositories/15372" target="_blank"><img src="https://trendshift.io/api/badge/repositories/15372" alt="farion1231%2Fcc-switch | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
 <a href="https://www.star-history.com/#farion1231/cc-switch&Date"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=farion1231/cc-switch&theme=dark" /><img alt="Star History Rank" src="https://api.star-history.com/badge?repo=farion1231/cc-switch" width="196" height="55" /></picture></a>
@@ -291,43 +291,25 @@ TeamoRouter также предлагает корпоративные функ�
 
 ### Пользователям Windows
 
-Скачайте со страницы [Releases](../../releases) последний установщик `CC-Switch-v{version}-Windows.msi` или портативную версию `CC-Switch-v{version}-Windows-Portable.zip`. Для Windows on ARM скачайте `CC-Switch-v{version}-Windows-arm64.msi` или `CC-Switch-v{version}-Windows-arm64-Portable.zip`.
+Скачайте со страницы [Releases](https://github.com/xiongwc/tokease-switch/releases/latest) последний установщик `tokease-switch-v{version}-Windows.msi` или портативную версию `tokease-switch-v{version}-Windows-Portable.zip`. Для Windows on ARM скачайте `tokease-switch-v{version}-Windows-arm64.msi` или `tokease-switch-v{version}-Windows-arm64-Portable.zip`.
 
 ### Пользователям macOS
 
-**Способ 1: установка через Homebrew (рекомендуется)**
+Скачайте со страницы [Releases](https://github.com/xiongwc/tokease-switch/releases/latest) `tokease-switch-v{version}-macOS.dmg` (рекомендуется) или `.zip`. Это универсальная сборка, которая нативно работает как на Apple Silicon, так и на Mac с Intel.
 
-```bash
-brew install --cask cc-switch
-```
-
-Обновление:
-
-```bash
-brew upgrade --cask cc-switch
-```
-
-**Способ 2: ручная загрузка**
-
-Скачайте со страницы [Releases](../../releases) `CC-Switch-v{version}-macOS.dmg` (рекомендуется) или `.zip`. Это универсальная сборка, которая нативно работает как на Apple Silicon, так и на Mac с Intel.
-
-> **Примечание**: CC Switch для macOS подписан кодом и нотаризован Apple. Его можно устанавливать и открывать напрямую.
+> **Note**: tokease-switch uses ad-hoc signing without Apple notarization. On first launch, macOS may require approval in System Settings → Privacy & Security.
 
 ### Пользователям Arch Linux
 
-**Установка через paru (рекомендуется)**
-
-```bash
-paru -S cc-switch-bin
-```
+Use the Linux packages below. This fork is distributed through GitHub Releases.
 
 ### Пользователям Linux
 
-Скачайте последнюю сборку для Linux со страницы [Releases](../../releases):
+Скачайте последнюю сборку для Linux со страницы [Releases](https://github.com/xiongwc/tokease-switch/releases/latest):
 
-- `CC-Switch-v{version}-Linux-x86_64.deb` / `-Linux-arm64.deb` (Debian/Ubuntu)
-- `CC-Switch-v{version}-Linux-x86_64.rpm` / `-Linux-arm64.rpm` (Fedora и другие RPM-дистрибутивы с WebKitGTK 4.1)
-- `CC-Switch-v{version}-Linux-x86_64.AppImage` / `-Linux-arm64.AppImage` (любой дистрибутив, удовлетворяющий требованиям выше)
+- `tokease-switch-v{version}-Linux-x86_64.deb` / `-Linux-arm64.deb` (Debian/Ubuntu)
+- `tokease-switch-v{version}-Linux-x86_64.rpm` / `-Linux-arm64.rpm` (Fedora и другие RPM-дистрибутивы с WebKitGTK 4.1)
+- `tokease-switch-v{version}-Linux-x86_64.AppImage` / `-Linux-arm64.AppImage` (любой дистрибутив, удовлетворяющий требованиям выше)
 
 > **Flatpak**: не входит в официальные релизы. Его можно собрать самостоятельно из `.deb` — инструкции см. в [`flatpak/README.md`](flatpak/README.md).
 

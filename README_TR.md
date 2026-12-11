@@ -19,7 +19,7 @@ The original project documentation and credits are retained below. Its upstream 
 [![Version](https://img.shields.io/github/v/release/farion1231/cc-switch?color=blue&label=version)](https://github.com/farion1231/cc-switch/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](https://github.com/farion1231/cc-switch/releases)
 [![Built with Tauri](https://img.shields.io/badge/built%20with-Tauri%202-orange.svg)](https://tauri.app/)
-[![Downloads](https://img.shields.io/github/downloads/farion1231/cc-switch/total)](https://github.com/farion1231/cc-switch/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/xiongwc/tokease-switch/total)](https://github.com/xiongwc/tokease-switch/releases/latest)
 
 <a href="https://trendshift.io/repositories/15372" target="_blank"><img src="https://trendshift.io/api/badge/repositories/15372" alt="farion1231%2Fcc-switch | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
 <a href="https://www.star-history.com/#farion1231/cc-switch&Date"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=farion1231/cc-switch&theme=dark" /><img alt="Star History Rank" src="https://api.star-history.com/badge?repo=farion1231/cc-switch" width="196" height="55" /></picture></a>
@@ -291,43 +291,25 @@ Claude Code, Codex ve Gemini CLI gibi yapay zeka kodlama araçlarının her biri
 
 ### Windows Kullanıcıları
 
-[Releases](../../releases) sayfasından en son `CC-Switch-v{version}-Windows.msi` yükleyicisini veya `CC-Switch-v{version}-Windows-Portable.zip` taşınabilir sürümünü indirin. Windows on ARM için `CC-Switch-v{version}-Windows-arm64.msi` veya `CC-Switch-v{version}-Windows-arm64-Portable.zip` dosyasını indirin.
+[Releases](https://github.com/xiongwc/tokease-switch/releases/latest) sayfasından en son `tokease-switch-v{version}-Windows.msi` yükleyicisini veya `tokease-switch-v{version}-Windows-Portable.zip` taşınabilir sürümünü indirin. Windows on ARM için `tokease-switch-v{version}-Windows-arm64.msi` veya `tokease-switch-v{version}-Windows-arm64-Portable.zip` dosyasını indirin.
 
 ### macOS Kullanıcıları
 
-**Yöntem 1: Homebrew ile kurulum (Önerilir)**
+[Releases](https://github.com/xiongwc/tokease-switch/releases/latest) sayfasından `tokease-switch-v{version}-macOS.dmg` (önerilir) veya `.zip` dosyasını indirin. Bu bir Universal derlemedir ve hem Apple Silicon hem de Intel Mac'lerde yerel olarak çalışır.
 
-```bash
-brew install --cask cc-switch
-```
-
-Güncelleme:
-
-```bash
-brew upgrade --cask cc-switch
-```
-
-**Yöntem 2: Elle indirme**
-
-[Releases](../../releases) sayfasından `CC-Switch-v{version}-macOS.dmg` (önerilir) veya `.zip` dosyasını indirin. Bu bir Universal derlemedir ve hem Apple Silicon hem de Intel Mac'lerde yerel olarak çalışır.
-
-> **Not**: macOS için CC Switch, Apple tarafından kod imzalı ve noter onaylıdır. Doğrudan kurup açabilirsiniz.
+> **Note**: tokease-switch uses ad-hoc signing without Apple notarization. On first launch, macOS may require approval in System Settings → Privacy & Security.
 
 ### Arch Linux Kullanıcıları
 
-**paru ile kurulum (Önerilir)**
-
-```bash
-paru -S cc-switch-bin
-```
+Use the Linux packages below. This fork is distributed through GitHub Releases.
 
 ### Linux Kullanıcıları
 
-En son Linux derlemesini [Releases](../../releases) sayfasından indirin:
+En son Linux derlemesini [Releases](https://github.com/xiongwc/tokease-switch/releases/latest) sayfasından indirin:
 
-- `CC-Switch-v{version}-Linux-x86_64.deb` / `-Linux-arm64.deb` (Debian/Ubuntu)
-- `CC-Switch-v{version}-Linux-x86_64.rpm` / `-Linux-arm64.rpm` (Fedora ve WebKitGTK 4.1 içeren diğer RPM dağıtımları)
-- `CC-Switch-v{version}-Linux-x86_64.AppImage` / `-Linux-arm64.AppImage` (yukarıdaki gereksinimleri karşılayan herhangi bir dağıtım)
+- `tokease-switch-v{version}-Linux-x86_64.deb` / `-Linux-arm64.deb` (Debian/Ubuntu)
+- `tokease-switch-v{version}-Linux-x86_64.rpm` / `-Linux-arm64.rpm` (Fedora ve WebKitGTK 4.1 içeren diğer RPM dağıtımları)
+- `tokease-switch-v{version}-Linux-x86_64.AppImage` / `-Linux-arm64.AppImage` (yukarıdaki gereksinimleri karşılayan herhangi bir dağıtım)
 
 > **Flatpak**: Resmi sürümlere dahil değildir. `.deb` dosyasından kendiniz derleyebilirsiniz — talimatlar için [`flatpak/README.md`](flatpak/README.md) dosyasına bakın.
 

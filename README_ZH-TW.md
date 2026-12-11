@@ -19,7 +19,7 @@ The original project documentation and credits are retained below. Its upstream 
 [![Version](https://img.shields.io/github/v/release/farion1231/cc-switch?color=blue&label=version)](https://github.com/farion1231/cc-switch/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](https://github.com/farion1231/cc-switch/releases)
 [![Built with Tauri](https://img.shields.io/badge/built%20with-Tauri%202-orange.svg)](https://tauri.app/)
-[![Downloads](https://img.shields.io/github/downloads/farion1231/cc-switch/total)](https://github.com/farion1231/cc-switch/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/xiongwc/tokease-switch/total)](https://github.com/xiongwc/tokease-switch/releases/latest)
 
 <a href="https://trendshift.io/repositories/15372" target="_blank"><img src="https://trendshift.io/api/badge/repositories/15372" alt="farion1231%2Fcc-switch | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
 <a href="https://www.star-history.com/#farion1231/cc-switch&Date"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=farion1231/cc-switch&theme=dark" /><img alt="Star History Rank" src="https://api.star-history.com/badge?repo=farion1231/cc-switch" width="196" height="55" /></picture></a>
@@ -291,43 +291,25 @@ Claude Code、Codex、Gemini CLI 等 AI 程式開發工具各有自己的設定�
 
 ### Windows 使用者
 
-請從 [Releases](../../releases) 頁面下載最新的 `CC-Switch-v{version}-Windows.msi` 安裝程式，或 `CC-Switch-v{version}-Windows-Portable.zip` 免安裝版。若是 Windows on ARM，請下載 `CC-Switch-v{version}-Windows-arm64.msi` 或 `CC-Switch-v{version}-Windows-arm64-Portable.zip`。
+請從 [Releases](https://github.com/xiongwc/tokease-switch/releases/latest) 頁面下載最新的 `tokease-switch-v{version}-Windows.msi` 安裝程式，或 `tokease-switch-v{version}-Windows-Portable.zip` 免安裝版。若是 Windows on ARM，請下載 `tokease-switch-v{version}-Windows-arm64.msi` 或 `tokease-switch-v{version}-Windows-arm64-Portable.zip`。
 
 ### macOS 使用者
 
-**方式一：透過 Homebrew 安裝（建議）**
+從 [Releases](https://github.com/xiongwc/tokease-switch/releases/latest) 頁面下載 `tokease-switch-v{version}-macOS.dmg`（建議）或 `.zip`。這是 Universal 版本，可在 Apple Silicon 與 Intel Mac 上原生執行。
 
-```bash
-brew install --cask cc-switch
-```
-
-更新：
-
-```bash
-brew upgrade --cask cc-switch
-```
-
-**方式二：手動下載**
-
-從 [Releases](../../releases) 頁面下載 `CC-Switch-v{version}-macOS.dmg`（建議）或 `.zip`。這是 Universal 版本，可在 Apple Silicon 與 Intel Mac 上原生執行。
-
-> **注意**：macOS 版 CC Switch 已通過程式碼簽署並經 Apple 公證，可直接安裝並開啟。
+> **Note**: tokease-switch uses ad-hoc signing without Apple notarization. On first launch, macOS may require approval in System Settings → Privacy & Security.
 
 ### Arch Linux 使用者
 
-**透過 paru 安裝（建議）**
-
-```bash
-paru -S cc-switch-bin
-```
+Use the Linux packages below. This fork is distributed through GitHub Releases.
 
 ### Linux 使用者
 
-請從 [Releases](../../releases) 頁面下載最新的 Linux 版本：
+請從 [Releases](https://github.com/xiongwc/tokease-switch/releases/latest) 頁面下載最新的 Linux 版本：
 
-- `CC-Switch-v{version}-Linux-x86_64.deb` / `-Linux-arm64.deb`（Debian/Ubuntu）
-- `CC-Switch-v{version}-Linux-x86_64.rpm` / `-Linux-arm64.rpm`（Fedora 及其他附帶 WebKitGTK 4.1 的 RPM 發行版）
-- `CC-Switch-v{version}-Linux-x86_64.AppImage` / `-Linux-arm64.AppImage`（任何符合上述需求的發行版）
+- `tokease-switch-v{version}-Linux-x86_64.deb` / `-Linux-arm64.deb`（Debian/Ubuntu）
+- `tokease-switch-v{version}-Linux-x86_64.rpm` / `-Linux-arm64.rpm`（Fedora 及其他附帶 WebKitGTK 4.1 的 RPM 發行版）
+- `tokease-switch-v{version}-Linux-x86_64.AppImage` / `-Linux-arm64.AppImage`（任何符合上述需求的發行版）
 
 > **Flatpak**：官方發行版不提供。你可以自行從 `.deb` 建置——步驟請見 [`flatpak/README.md`](flatpak/README.md)。
 
