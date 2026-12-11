@@ -568,7 +568,7 @@ jobs:
           chmod +x "$out/tokease-switch"
           lipo -info "$out/tokease-switch"
 
-      # 只打 .app（连同 updater 的 .app.tar.gz 和 .sig）：发布用的 DMG 在下面由 create-dmg 制作，
+      # 只打 .app（连同 updater 的 .app.tar.gz 和 .sig）：发布用的 DMG 在下面由 hdiutil 制作，
       # Tauri 自己的 DMG 从来不上传。失败只重试这一步，不会重编。
       - name: Bundle, sign and notarize (macOS)
         shell: bash
@@ -676,34 +676,22 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "release-assets/$NEW_ZIP"
           echo "macOS zip ready: $NEW_ZIP"
 
-          # 3) Create styled DMG with create-dmg (Tauri's built-in DMG styling doesn't work on CI)
-          dmg_signing_args=()
-          if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
-            dmg_signing_args=(--codesign "$APPLE_SIGNING_IDENTITY")
-          fi
-
-          HOMEBREW_NO_AUTO_UPDATE=1 brew install create-dmg
+          # 3) Use the built-in disk-image tool. Homebrew no longer supplies
+          # Intel bottles; a DMG must not depend on installing create-dmg.
           NEW_DMG="tokease-switch-${VERSION}-macOS.dmg"
           DMG_STAGE_DIR="$RUNNER_TEMP/dmg-stage"
           rm -rf "$DMG_STAGE_DIR"
           mkdir -p "$DMG_STAGE_DIR"
           ditto "$APP_PATH" "$DMG_STAGE_DIR/tokease-switch.app"
-
-          create-dmg \
-            --volname "tokease-switch" \
-            --window-size 660 400 \
-            --window-pos 200 120 \
-            --icon-size 80 \
-            --icon "tokease-switch.app" 180 220 \
-            --hide-extension "tokease-switch.app" \
-            --app-drop-link 480 220 \
-            "${dmg_signing_args[@]}" \
-            --no-internet-enable \
-            "release-assets/$NEW_DMG" \
-            "$DMG_STAGE_DIR"
-
+          ln -s /Applications "$DMG_STAGE_DIR/Applications"
+          hdiutil create -volname "tokease-switch" -srcfolder "$DMG_STAGE_DIR" \
+            -ov -format UDZO "release-assets/$NEW_DMG"
+          if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            codesign --force --sign "$APPLE_SIGNING_IDENTITY" "release-assets/$NEW_DMG"
+          fi
+          hdiutil verify "release-assets/$NEW_DMG"
           rm -rf "$DMG_STAGE_DIR"
-          echo "✅ Styled DMG created: $NEW_DMG"
+          echo "DMG created and verified: $NEW_DMG"
 
       - name: Notarize macOS DMG
         if: env.APPLE_NOTARIZATION_ENABLED == 'true'
@@ -805,7 +793,7 @@ jobs:
           stapler_retry validate "$APP_PATH"
           echo "✅ .app stapler validation passed"
 
-          # Verify .dmg (from release-assets/, created by create-dmg + notarized)
+          # Verify .dmg (from release-assets/, created by hdiutil + notarized)
           DMG_PATH=$(find release-assets -maxdepth 1 -name "*.dmg" -type f | head -1 || true)
           if [ -n "$DMG_PATH" ]; then
             echo "=== Verifying .dmg: $DMG_PATH ==="

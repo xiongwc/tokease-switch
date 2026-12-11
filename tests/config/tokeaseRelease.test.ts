@@ -52,4 +52,14 @@ describe("tokease-switch release identity", () => {
     expect(publish.with.name).toBe("tokease-switch ${{ github.ref_name }}");
     expect(read(".github/workflows/release.yml")).not.toContain("CC-Switch");
   });
+
+  it("packages macOS disk images with system tooling on Intel runners", () => {
+    const workflow = parseYaml(read(".github/workflows/release.yml"));
+    const prepare = workflow.jobs["macos-release"].steps.find(
+      (step: { name?: string }) => step.name === "Prepare macOS Assets",
+    );
+    expect(prepare.run).not.toMatch(/\bbrew install\b/);
+    expect(prepare.run).toContain("hdiutil create");
+    expect(prepare.run).toContain("hdiutil verify");
+  });
 });
