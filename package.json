@@ -1,7 +1,7 @@
 {
   "name": "tokease-switch",
   "version": "4.0.53",
-  "description": "TokEase API configuration manager for AI coding assistants",
+  "description": "Tokease API configuration manager for AI coding assistants",
   "type": "module",
   "scripts": {
     "dev": "pnpm tauri dev",

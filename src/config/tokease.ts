@@ -1,6 +1,6 @@
 /** Public endpoints and model IDs verified against https://tokease.com/api/pricing. */
 export const TOKEASE = {
-  name: "TokEase",
+  name: "Tokease",
   websiteUrl: "https://tokease.com",
   apiKeyUrl: "https://tokease.com/console/token",
   baseUrl: "https://tokease.com",

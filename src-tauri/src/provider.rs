@@ -1041,7 +1041,7 @@ impl UniversalProvider {
         };
 
         let provider_name = if self.provider_type == "tokease" {
-            "TokEase"
+            "Tokease"
         } else {
             "NewAPI"
         };
@@ -1684,7 +1684,7 @@ mod tests {
     fn tokease_universal_provider_generates_native_codex_config() {
         let mut universal = UniversalProvider::new(
             "tokease-test".to_string(),
-            "TokEase".to_string(),
+            "Tokease".to_string(),
             "tokease".to_string(),
             "https://tokease.com".to_string(),
             "sk-test".to_string(),
@@ -1702,7 +1702,7 @@ mod tests {
             .unwrap();
         assert_eq!(config["model"].as_str(), Some("gpt-6.2-sol"));
         let upstream = &config["model_providers"]["custom"];
-        assert_eq!(upstream["name"].as_str(), Some("TokEase"));
+        assert_eq!(upstream["name"].as_str(), Some("Tokease"));
         assert_eq!(
             upstream["base_url"].as_str(),
             Some("https://tokease.com/v1")

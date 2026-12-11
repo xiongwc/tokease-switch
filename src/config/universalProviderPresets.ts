@@ -84,7 +84,7 @@ export const universalProviderPresets: UniversalProviderPreset[] = [
     icon: TOKEASE.icon,
     iconColor: TOKEASE.iconColor,
     description:
-      "TokEase · 词易：填写 API Key，同步配置 Claude、Codex 和 Gemini",
+      "Tokease · 词易：填写 API Key，同步配置 Claude、Codex 和 Gemini",
   },
   {
     name: "NewAPI",

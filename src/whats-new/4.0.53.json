@@ -3,10 +3,10 @@
   "items": [
     {
       "type": "new",
-      "zh": "新增 TokEase 预设，填写 Key 即可配置多个客户端",
-      "zh-TW": "新增 TokEase 預設，填寫 Key 即可配置多個用戶端",
-      "en": "TokEase presets prefill endpoints and models: just add your API key.",
-      "ja": "TokEase プリセットを追加。API キーだけで各アプリを設定。"
+      "zh": "新增 Tokease 预设，填写 Key 即可配置多个客户端",
+      "zh-TW": "新增 Tokease 預設，填寫 Key 即可配置多個用戶端",
+      "en": "Tokease presets prefill endpoints and models: just add your API key.",
+      "ja": "Tokease プリセットを追加。API キーだけで各アプリを設定。"
     },
     {
       "type": "improve",

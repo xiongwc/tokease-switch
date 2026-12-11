@@ -16,9 +16,9 @@ import {
 } from "@/config/universalProviderPresets";
 
 const find = <T extends { name: string }>(presets: T[]) =>
-  presets.find((preset) => preset.name === "TokEase")!;
+  presets.find((preset) => preset.name === "Tokease")!;
 
-describe("TokEase ready-to-use presets", () => {
+describe("Tokease ready-to-use presets", () => {
   it.each([
     ["Claude", providerPresets],
     ["Claude Desktop", claudeDesktopProviderPresets],
@@ -30,8 +30,8 @@ describe("TokEase ready-to-use presets", () => {
     ["Oh My Pi", ompProviderPresets],
     ["Copilot", copilotProviderPresets],
     ["MCode", mcodeProviderPresets],
-  ] as const)("%s links to TokEase key management", (_app, presets) => {
-    const matches = presets.filter((p) => p.name === "TokEase");
+  ] as const)("%s links to Tokease key management", (_app, presets) => {
+    const matches = presets.filter((p) => p.name === "Tokease");
     expect(matches).toHaveLength(1);
     expect(matches[0]).toMatchObject({
       websiteUrl: "https://tokease.com",
@@ -81,9 +81,9 @@ describe("TokEase ready-to-use presets", () => {
     });
   });
 
-  it("defaults universal providers to TokEase and keeps model edits isolated", () => {
+  it("defaults universal providers to Tokease and keeps model edits isolated", () => {
     const preset = universalProviderPresets[0];
-    expect(preset.name).toBe("TokEase");
+    expect(preset.name).toBe("Tokease");
     expect(preset.defaultBaseUrl).toBe("https://tokease.com");
     const first = createUniversalProviderFromPreset(
       preset,

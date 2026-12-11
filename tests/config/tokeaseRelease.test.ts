@@ -17,6 +17,7 @@ describe("tokease-switch release identity", () => {
     expect(pkg.name).toBe("tokease-switch");
     expect(tauri.productName).toBe(pkg.name);
     expect(tauri.identifier).toBe("com.tokease.switch");
+    expect(tauri.bundle.publisher).toBe("Tokease");
     expect(cargo.package).toMatchObject({
       name: pkg.name,
       version: pkg.version,

@@ -46,12 +46,12 @@ const makeProvider = (id: string, apiKey: string): UniversalProvider => ({
 });
 
 describe("UniversalProviderFormModal state reset", () => {
-  it("only needs an API key to save the default TokEase configuration", () => {
+  it("only needs an API key to save the default Tokease configuration", () => {
     const onSave = vi.fn();
     const { getByRole } = render(
       <UniversalProviderFormModal isOpen onClose={vi.fn()} onSave={onSave} />,
     );
-    expect(document.getElementById("name")).toHaveValue("TokEase");
+    expect(document.getElementById("name")).toHaveValue("Tokease");
     expect(document.getElementById("baseUrl")).toHaveValue(
       "https://tokease.com",
     );
@@ -61,7 +61,7 @@ describe("UniversalProviderFormModal state reset", () => {
     fireEvent.click(getByRole("button", { name: "添加" }));
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({
-        name: "TokEase",
+        name: "Tokease",
         providerType: "tokease",
         baseUrl: "https://tokease.com",
         apiKey: "sk-tokease-test",
@@ -82,7 +82,7 @@ describe("UniversalProviderFormModal state reset", () => {
     expect(document.getElementById("websiteUrl")).toHaveValue(
       "https://www.newapi.pro",
     );
-    fireEvent.click(getByRole("button", { name: "TokEase" }));
+    fireEvent.click(getByRole("button", { name: "Tokease" }));
     expect(document.getElementById("baseUrl")).toHaveValue(
       "https://tokease.com",
     );

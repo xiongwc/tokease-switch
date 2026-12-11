@@ -161,7 +161,7 @@ export function UniversalProviderFormModal({
       ? baseUrl
       : `${baseUrl.replace(/\/+$/, "")}/v1`;
     const providerName =
-      selectedPreset?.providerType === "tokease" ? "TokEase" : "NewAPI";
+      selectedPreset?.providerType === "tokease" ? "Tokease" : "NewAPI";
     const configToml = `model_provider = "custom"
 model = "${model}"
 model_reasoning_effort = "${reasoningEffort}"

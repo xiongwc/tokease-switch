@@ -156,7 +156,7 @@ exports[`ProviderForm 预设新增行金标 > claude > RelaxyCode 1`] = `
 }
 `;
 
-exports[`ProviderForm 预设新增行金标 > claude > TokEase 1`] = `
+exports[`ProviderForm 预设新增行金标 > claude > Tokease 1`] = `
 {
   "apiKeyLocations": [
     "settingsConfig.env.ANTHROPIC_AUTH_TOKEN",
@@ -168,7 +168,7 @@ exports[`ProviderForm 预设新增行金标 > claude > TokEase 1`] = `
       "apiFormat": "anthropic",
       "endpointAutoSelect": true,
     },
-    "name": "TokEase",
+    "name": "Tokease",
     "notes": "",
     "presetCategory": "aggregator",
     "presetId": "claude-<index>",
@@ -295,7 +295,7 @@ exports[`ProviderForm 预设新增行金标 > codex > OpenAI Official 1`] = `
 }
 `;
 
-exports[`ProviderForm 预设新增行金标 > codex > TokEase 1`] = `
+exports[`ProviderForm 预设新增行金标 > codex > Tokease 1`] = `
 {
   "apiKeyLocations": [
     "settingsConfig.auth.OPENAI_API_KEY",
@@ -307,7 +307,7 @@ exports[`ProviderForm 预设新增行金标 > codex > TokEase 1`] = `
       "apiFormat": "openai_responses",
       "endpointAutoSelect": true,
     },
-    "name": "TokEase",
+    "name": "Tokease",
     "notes": "",
     "presetCategory": "aggregator",
     "presetId": "codex-<index>",

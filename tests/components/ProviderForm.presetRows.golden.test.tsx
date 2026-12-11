@@ -130,7 +130,7 @@ interface GoldenCase {
 }
 
 const CLAUDE_CASES: GoldenCase[] = [
-  { preset: "TokEase", fillApiKey: true },
+  { preset: "Tokease", fillApiKey: true },
   { preset: "RelaxyCode", fillApiKey: true },
   {
     preset: "AWS Bedrock (API Key)",
@@ -143,7 +143,7 @@ const CLAUDE_CASES: GoldenCase[] = [
 ];
 
 const CODEX_CASES: GoldenCase[] = [
-  { preset: "TokEase", fillApiKey: true },
+  { preset: "Tokease", fillApiKey: true },
   { preset: "OpenAI Official", fillApiKey: false },
   { preset: "xAI (Grok)", fillApiKey: true },
   { preset: "Nvidia", fillApiKey: true },

@@ -85,7 +85,7 @@ export const providerPresets: ProviderPreset[] = [
         ANTHROPIC_BASE_URL: TOKEASE.baseUrl,
         ANTHROPIC_AUTH_TOKEN: "",
         ANTHROPIC_MODEL: TOKEASE.claudeModel,
-        // TokEase does not currently list Haiku; use an available model for this role.
+        // Tokease does not currently list Haiku; use an available model for this role.
         ANTHROPIC_DEFAULT_HAIKU_MODEL: TOKEASE.claudeModel,
         ANTHROPIC_DEFAULT_SONNET_MODEL: TOKEASE.claudeModel,
         ANTHROPIC_DEFAULT_OPUS_MODEL: TOKEASE.claudeOpusModel,

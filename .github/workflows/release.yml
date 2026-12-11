@@ -4,11 +4,21 @@ on:
   push:
     tags:
       - 'v*'
-  # 手动触发即干跑：完整编译、签名、公证，产物只留在 workflow 里，不建 GitHub Release
+  # 手动默认干跑；自动同步仅在完整 CI 成功后显式开启发布。
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish after verifying a successful full CI run for this tag'
+        type: boolean
+        default: false
+      validation_run_id:
+        description: 'Successful full CI run ID at the same commit (required for automated publication)'
+        type: string
+        required: false
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   # 带上事件名：手动干跑也能选 tag，和正式发布同组会把正在跑的发布取消掉
@@ -27,9 +37,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      # 手动干跑可以在任意分支上跑，那时这一版的摘要可能还没写，只在推 tag 时要求存在
+      # 分支干跑可以不带摘要；任何正式发布都必须有摘要与说明。
       - name: Require this version's summary
-        if: github.event_name == 'push' && github.ref_type == 'tag'
+        if: github.ref_type == 'tag' && (github.event_name == 'push' || inputs.publish == true)
         env:
           TAG: ${{ github.ref_name }}
         run: |
@@ -44,6 +54,22 @@ jobs:
             echo "::error file=$notes::Missing release notes for $TAG."
             exit 1
           fi
+
+      - name: Require a tag and successful full CI before publishing
+        if: github.event_name == 'push' || inputs.publish == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VALIDATION_RUN_ID: ${{ inputs.validation_run_id }}
+        run: |
+          set -euo pipefail
+          [ "$GITHUB_REF_TYPE" = tag ] || { echo '::error::Publication requires a version tag'; exit 1; }
+          run_id="$VALIDATION_RUN_ID"
+          if [ -z "$run_id" ]; then
+            run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=workflow_dispatch&status=success" --jq '.workflow_runs[0].id // empty')
+          fi
+          [ -n "$run_id" ] || { echo '::error::No successful full CI run for this release commit'; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" > "$RUNNER_TEMP/validation.json"
+          jq -e --arg sha "$GITHUB_SHA" '.head_sha == $sha and .conclusion == "success" and .status == "completed" and .event == "workflow_dispatch" and .path == ".github/workflows/ci.yml"' "$RUNNER_TEMP/validation.json"
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -67,7 +93,7 @@ jobs:
           pnpm vitest run tests/config/whatsNewEntries.test.ts tests/config/tokeaseProviderPresets.test.ts tests/config/tokeaseRelease.test.ts
 
       - name: Check release tag matches application version
-        if: github.event_name == 'push' && github.ref_type == 'tag'
+        if: github.ref_type == 'tag' && (github.event_name == 'push' || inputs.publish == true)
         env:
           TAG: ${{ github.ref_name }}
         run: |
@@ -837,9 +863,8 @@ jobs:
     name: Publish GitHub Release
     runs-on: ubuntu-22.04
     needs: [release, macos-release]
-    # 只有推 tag 才发布。手动触发时也能选 tag 作为运行版本，单看 ref_type 会把干跑当成正式发布，
-    # 覆盖已发布 release 的正文和安装包
-    if: github.event_name == 'push' && github.ref_type == 'tag'
+    # 推 tag 或显式要求发布；前置检查已验证同一提交的完整 CI。
+    if: github.ref_type == 'tag' && (github.event_name == 'push' || inputs.publish == true)
     permissions:
       contents: write
     steps:
@@ -859,137 +884,24 @@ jobs:
           set -euo pipefail
           ls -la release-assets
 
-      # 签名就在刚下载的产物里：latest.json 随安装包一起上传。缺平台时在建 release 之前就失败，
-      # 不会留下一个缺 latest.json 的半成品 release。
-      - name: Generate latest.json
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+
+      - name: Verify all artifacts and generate the signed update manifest
         env:
-          REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
-          set -euo pipefail
-          VERSION="${TAG#v}"
-          PUB_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          base_url="https://github.com/$REPO/releases/download/$TAG"
-          # 初始化空平台映射
-          mac_url=""; mac_sig=""
-          win_x64_url=""; win_x64_sig=""
-          win_arm64_url=""; win_arm64_sig=""
-          linux_x64_url=""; linux_x64_sig=""
-          linux_arm64_url=""; linux_arm64_sig=""
-          linux_x64_deb_url=""; linux_x64_deb_sig=""
-          linux_arm64_deb_url=""; linux_arm64_deb_sig=""
-          linux_x64_rpm_url=""; linux_x64_rpm_sig=""
-          linux_arm64_rpm_url=""; linux_arm64_rpm_sig=""
-          shopt -s nullglob
-          for sig in release-assets/*.sig; do
-            base=${sig%.sig}
-            fname=$(basename "$base")
-            url="$base_url/$fname"
-            sig_content=$(cat "$sig")
-            case "$fname" in
-              *.tar.gz)
-                # 视为 macOS updater artifact
-                mac_url="$url"; mac_sig="$sig_content";;
-              *-Windows-arm64.msi)
-                win_arm64_url="$url"; win_arm64_sig="$sig_content";;
-              *-Windows.msi)
-                win_x64_url="$url"; win_x64_sig="$sig_content";;
-              *-Linux-arm64.AppImage|*-Linux-arm64.appimage)
-                linux_arm64_url="$url"; linux_arm64_sig="$sig_content";;
-              *-Linux-x86_64.AppImage|*-Linux-x86_64.appimage)
-                linux_x64_url="$url"; linux_x64_sig="$sig_content";;
-              *-Linux-arm64.deb)
-                linux_arm64_deb_url="$url"; linux_arm64_deb_sig="$sig_content";;
-              *-Linux-x86_64.deb)
-                linux_x64_deb_url="$url"; linux_x64_deb_sig="$sig_content";;
-              *-Linux-arm64.rpm)
-                linux_arm64_rpm_url="$url"; linux_arm64_rpm_sig="$sig_content";;
-              *-Linux-x86_64.rpm)
-                linux_x64_rpm_url="$url"; linux_x64_rpm_sig="$sig_content";;
-            esac
-          done
-          # 缺任一平台都不能发：缺的那批用户会静默收不到更新
-          missing=""
-          [ -n "$mac_sig" ] || missing="$missing macOS"
-          [ -n "$win_x64_sig" ] || missing="$missing windows-x86_64"
-          [ -n "$win_arm64_sig" ] || missing="$missing windows-aarch64"
-          [ -n "$linux_x64_sig" ] || missing="$missing linux-x86_64"
-          [ -n "$linux_arm64_sig" ] || missing="$missing linux-aarch64"
-          [ -n "$linux_x64_deb_sig" ] || missing="$missing linux-x86_64-deb"
-          [ -n "$linux_arm64_deb_sig" ] || missing="$missing linux-aarch64-deb"
-          [ -n "$linux_x64_rpm_sig" ] || missing="$missing linux-x86_64-rpm"
-          [ -n "$linux_arm64_rpm_sig" ] || missing="$missing linux-aarch64-rpm"
-          if [ -n "$missing" ]; then
-            echo "❌ Missing updater signatures for:$missing" >&2
-            exit 1
-          fi
-          # 构造 JSON
-          tmp_json=$(mktemp)
-          {
-            echo '{'
-            echo "  \"version\": \"$VERSION\",";
-            echo "  \"notes\": \"Release $TAG\",";
-            echo "  \"pub_date\": \"$PUB_DATE\",";
-            echo '  "platforms": {'
-            first=1
-            if [ -n "$mac_url" ] && [ -n "$mac_sig" ]; then
-              # 为兼容 arm64 / x64，重复写入两个键，指向同一 universal 包
-              for key in darwin-aarch64 darwin-x86_64; do
-                [ $first -eq 0 ] && echo ','
-                echo "    \"$key\": {\"signature\": \"$mac_sig\", \"url\": \"$mac_url\"}"
-                first=0
-              done
-            fi
-            if [ -n "$win_x64_url" ] && [ -n "$win_x64_sig" ]; then
-              [ $first -eq 0 ] && echo ','
-              echo "    \"windows-x86_64\": {\"signature\": \"$win_x64_sig\", \"url\": \"$win_x64_url\"}"
-              first=0
-            fi
-            if [ -n "$win_arm64_url" ] && [ -n "$win_arm64_sig" ]; then
-              [ $first -eq 0 ] && echo ','
-              echo "    \"windows-aarch64\": {\"signature\": \"$win_arm64_sig\", \"url\": \"$win_arm64_url\"}"
-              first=0
-            fi
-            if [ -n "$linux_x64_url" ] && [ -n "$linux_x64_sig" ]; then
-              [ $first -eq 0 ] && echo ','
-              echo "    \"linux-x86_64\": {\"signature\": \"$linux_x64_sig\", \"url\": \"$linux_x64_url\"}"
-              first=0
-            fi
-            if [ -n "$linux_arm64_url" ] && [ -n "$linux_arm64_sig" ]; then
-              [ $first -eq 0 ] && echo ','
-              echo "    \"linux-aarch64\": {\"signature\": \"$linux_arm64_sig\", \"url\": \"$linux_arm64_url\"}"
-              first=0
-            fi
-            if [ -n "$linux_x64_deb_url" ] && [ -n "$linux_x64_deb_sig" ]; then
-              [ $first -eq 0 ] && echo ','
-              echo "    \"linux-x86_64-deb\": {\"signature\": \"$linux_x64_deb_sig\", \"url\": \"$linux_x64_deb_url\"}"
-              first=0
-            fi
-            if [ -n "$linux_arm64_deb_url" ] && [ -n "$linux_arm64_deb_sig" ]; then
-              [ $first -eq 0 ] && echo ','
-              echo "    \"linux-aarch64-deb\": {\"signature\": \"$linux_arm64_deb_sig\", \"url\": \"$linux_arm64_deb_url\"}"
-              first=0
-            fi
-            if [ -n "$linux_x64_rpm_url" ] && [ -n "$linux_x64_rpm_sig" ]; then
-              [ $first -eq 0 ] && echo ','
-              echo "    \"linux-x86_64-rpm\": {\"signature\": \"$linux_x64_rpm_sig\", \"url\": \"$linux_x64_rpm_url\"}"
-              first=0
-            fi
-            if [ -n "$linux_arm64_rpm_url" ] && [ -n "$linux_arm64_rpm_sig" ]; then
-              [ $first -eq 0 ] && echo ','
-              echo "    \"linux-aarch64-rpm\": {\"signature\": \"$linux_arm64_rpm_sig\", \"url\": \"$linux_arm64_rpm_url\"}"
-              first=0
-            fi
-            echo '  }'
-            echo '}'
-          } > "$tmp_json"
-          echo "Generated latest.json:" && cat "$tmp_json"
-          mv "$tmp_json" release-assets/latest.json
+          node scripts/prepare-release-assets.mjs release-assets "$TAG" src-tauri/tauri.conf.json
+          python3 scripts/validate-release-packages.py release-assets "$TAG"
+
       - name: Upload Release Assets
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.ref_name }}
           name: tokease-switch ${{ github.ref_name }}
+          draft: false
           prerelease: false
           make_latest: true
           body_path: docs/release-notes/${{ github.ref_name }}-tokease.md

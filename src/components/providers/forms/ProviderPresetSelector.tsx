@@ -666,7 +666,7 @@ function PresetPicker({
     );
   };
   const tokeaseRow = shown.find(
-    ({ row }) => row.versions[0].preset.name === "TokEase",
+    ({ row }) => row.versions[0].preset.name === "Tokease",
   );
 
   const nothing =
@@ -799,7 +799,7 @@ function PresetPicker({
               )}
             </div>
           ) : category === "all" ? (
-            // TokEase 与自定义入口固定在第一行，其余预设按分类展示。
+            // Tokease 与自定义入口固定在第一行，其余预设按分类展示。
             <div className="flex flex-col gap-4">
               <div className="grid grid-cols-2 gap-2">
                 {tokeaseRow && renderRow(tokeaseRow)}
