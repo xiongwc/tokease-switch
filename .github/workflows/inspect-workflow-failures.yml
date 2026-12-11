@@ -1,0 +1,41 @@
+name: Inspect workflow failures
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Workflow run whose failed jobs should be summarized
+        required: true
+        type: number
+permissions:
+  actions: read
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_RUN_ID: ${{ inputs.run_id }}
+    steps:
+      - name: Summarize failed job logs in annotations
+        shell: bash
+        run: |
+          node --input-type=module - <<'JS'
+          import { execFileSync } from 'node:child_process';
+          const repo = process.env.GITHUB_REPOSITORY;
+          const run = process.env.SOURCE_RUN_ID;
+          if (!/^\d+$/.test(run)) throw new Error('Invalid workflow run id');
+          const api = path => execFileSync('gh', ['api', `repos/${repo}/${path}`], {encoding: 'utf8', maxBuffer: 64 * 1024 * 1024});
+          const { jobs } = JSON.parse(api(`actions/runs/${run}/jobs?per_page=100`));
+          for (const job of jobs.filter(job => job.conclusion === 'failure')) {
+            const lines = api(`actions/jobs/${job.id}/logs`).replace(/\u001b\[[0-9;]*m/g, '').split('\n');
+            const selected = new Set();
+            lines.forEach((line, i) => {
+              if (/\b(?:FAIL|TIMEOUT|SIGSEGV)\b|panicked at|assertion.*failed|Summary /.test(line)) {
+                for (let j = Math.max(0, i - 2); j < Math.min(lines.length, i + 20); j++) selected.add(j);
+              }
+            });
+            const summary = [...selected].sort((a, b) => a - b).map(i => lines[i]).join('\n').slice(-25000);
+            const message = (summary || lines.slice(-80).join('\n')).replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A');
+            console.log(`::notice title=Original failure in ${job.name}::${message}`);
+          }
+          JS
